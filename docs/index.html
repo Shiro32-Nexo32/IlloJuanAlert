@@ -39,9 +39,9 @@
         </p>
 
         <div class="hero-actions">
-          <a class="btn-primary" href="https://github.com/Shiro32-Nexo32/IlloJuanAlert/releases" target="_blank" rel="noopener">
+          <button class="btn-primary" id="open-download-modal" type="button">
             Descargar APK (Android)
-          </a>
+          </button>
           <a class="btn-danger" href="#windows">
             Ver versión Windows PC
           </a>
@@ -176,6 +176,26 @@
     </div>
   </footer>
 
+  <!-- MODAL CÓMPRAME UNA MONSTER -->
+  <div class="modal-backdrop" id="monster-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="monster-title">
+      <button class="modal-close" id="close-modal" type="button" aria-label="Cerrar">✕</button>
+      <div class="modal-emoji">🥤⚡</div>
+      <h2 id="monster-title">¡Cómprame una Monster antes!</h2>
+      <p>
+        <strong>IlloJuan Alert</strong> es 100% gratis y sin anuncios. Si te sirve para no perderte ni un directo, puedes invitarme a una Monster en Ko-fi y apoyar futuros proyectos.
+      </p>
+      <div class="modal-actions">
+        <a class="btn-monster" href="https://ko-fi.com/shiro32" target="_blank" rel="noopener">
+          🥤 Comprarme una Monster (Ko-fi)
+        </a>
+        <a class="btn-primary" id="confirm-download" href="./downloads/IlloJuanAlert.apk" download="IlloJuanAlert.apk">
+          ⬇️ Descargar APK (55 MB)
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
     const btn = document.getElementById("theme-toggle");
     const root = document.documentElement;
@@ -183,6 +203,20 @@
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       btn.textContent = next === "dark" ? "Modo claro" : "Modo oscuro";
+    });
+
+    const modal = document.getElementById("monster-modal");
+    document.getElementById("open-download-modal").addEventListener("click", () => {
+      modal.hidden = false;
+    });
+    document.getElementById("close-modal").addEventListener("click", () => {
+      modal.hidden = true;
+    });
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.hidden = true;
+    });
+    document.getElementById("confirm-download").addEventListener("click", () => {
+      setTimeout(() => { modal.hidden = true; }, 400);
     });
   </script>
 </body>
