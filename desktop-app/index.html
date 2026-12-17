@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>IlloJuan Alert</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(180deg, #0B0B12 0%, #12101F 50%, #09090E 100%);
+      color: #FFFFFF;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    .bg-collage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      z-index: 0;
+    }
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 18, 0.42);
+      z-index: 1;
+    }
+    .screen {
+      position: relative;
+      z-index: 2;
+      height: 100vh;
+      padding: 20px 24px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hidden { display: none !important; }
+    .badge-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .badge-live {
+      background: #163325;
+      border: 1px solid #00E676;
+      color: #00E676;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 230, 118, 0.2);
+    }
+    .badge-offline {
+      background: #2C1820;
+      border-color: #FF5252;
+      color: #FF6B81;
+    }
+    .card {
+      background: #171723;
+      border: 1px solid #2A2A3E;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.5);
+    }
+    .hero-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: auto 0;
+    }
+    .avatar-ring {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: 3px solid #9146FF;
+      padding: 3px;
+      background: #1E1633;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(145, 70, 255, 0.35);
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #A0A0C0;
+      margin-top: 6px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-danger {
+      background: linear-gradient(90deg, #FF3B5C, #D32F2F);
+      box-shadow: 0 8px 20px rgba(229, 57, 53, 0.35);
+    }
+    .btn-surface {
+      background: #232334;
+      border: 1px solid #383852;
+      color: #E8E8F5;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #9146FF, #6D28D9);
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    /* Settings */
+    .settings-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 4px;
+      height: 100%;
+    }
+    .settings-scroll::-webkit-scrollbar { width: 5px; }
+    .settings-scroll::-webkit-scrollbar-thumb { background: #383852; border-radius: 99px; }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9146FF;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input[type="number"] {
+      width: 100%;
+      background: #101018;
+      border: 1px solid #2E2E45;
+      border-radius: 12px;
+      padding: 10px;
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 14px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #9146FF;
+      margin-bottom: 12px;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #9146FF;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <img id="bgCollage" class="bg-collage" alt="" />
+  <div class="bg-scrim"></div>
+
+  <!-- HOME -->
+  <div id="homeScreen" class="screen">
+    <div class="badge-row">
+      <div id="cloudBadge" class="badge-live">● 24/7 ACTIVO</div>
+    </div>
+
+    <div class="card hero-card">
+      <div class="avatar-ring">
+        <img id="logoImg" alt="IlloJuan" />
+      </div>
+      <div class="title">ILLOJUAN ALERT</div>
+      <div class="subtitle">Vigilante en segundo plano para Windows</div>
+    </div>
+
+    <div class="btn-stack">
+      <button class="btn btn-danger" onclick="window.illoApi.launchManualAlarm()">
+        ☢️  PROBAR ALARMA NUCLEAR
+      </button>
+      <button class="btn btn-surface" onclick="openSettings()">
+        ⚙️  Configuración y Horario
+      </button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settingsScreen" class="screen hidden">
+    <div class="settings-scroll">
+      <div style="text-align:center; margin-bottom: 4px;">
+        <div style="font-size:22px; font-weight:900;">Ajustes del Vigilante</div>
+        <div style="font-size:12px; color:#9898B8;">Se guarda automáticamente en segundo plano</div>
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <div class="sec-title">EFECTOS DE LA ALARMA</div>
+        <label class="row"><span>🔊 Sonido de Alarma</span><input type="checkbox" id="chkSound" /></label>
+        <div style="font-size:12px; color:#B8B8D0; margin-bottom:4px;">Nivel de Volumen: <span id="volLabel">75%</span></div>
+        <input type="range" id="rngVolume" min="5" max="100" value="75" />
+        <label class="row" style="margin-bottom:0;"><span>🔦 Flash Estroboscópico (Pantalla)</span><input type="checkbox" id="chkFlash" /></label>
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <div class="sec-title">HORARIO DE GUARDIA (0-23h)</div>
+        <div class="input-row">
+          <input type="number" id="inStartHour" min="-1" max="23" placeholder="Inicio (-1 = siempre)" />
+          <span style="color:#9146FF; font-weight:bold;">→</span>
+          <input type="number" id="inEndHour" min="-1" max="23" placeholder="Fin (-1 = siempre)" />
+        </div>
+        <div style="font-size:11px; color:#8888A8;">Pon -1 en ambos para vigilar las 24 horas.</div>
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <div class="sec-title">DESPERTADOR DIARIO Y SISTEMA</div>
+        <label class="row"><span>⏰ Activar Despertador Diario</span><input type="checkbox" id="chkAlarm" /></label>
+        <div class="input-row">
+          <input type="number" id="inAlarmHour" min="0" max="23" placeholder="HH" />
+          <span style="font-weight:bold;">:</span>
+          <input type="number" id="inAlarmMinute" min="0" max="59" placeholder="MM" />
+        </div>
+        <label class="row" style="margin-bottom:0;"><span>🚀 Iniciar al encender Windows</span><input type="checkbox" id="chkStartup" /></label>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveAndBack()">💾  Guardar y Volver</button>
+      <button class="btn btn-surface" onclick="window.illoApi.openTwitch()">📺  Ir a twitch.tv/illojuan</button>
+    </div>
+  </div>
+
+  <script>
+    let currentConfig = {};
+
+    (async () => {
+      const assets = await window.illoApi.getAssets();
+      document.getElementById("bgCollage").src = assets.collageUrl;
+      document.getElementById("logoImg").src = assets.logoUrl;
+      currentConfig = await window.illoApi.getConfig();
+    })();
+
+    window.illoApi.onCloudStatus(({ connected, isLive }) => {
+      const badge = document.getElementById("cloudBadge");
+      if (!connected) {
+        badge.textContent = "● RECONECTANDO...";
+        badge.classList.add("badge-offline");
+      } else if (isLive) {
+        badge.textContent = "● EN DIRECTO AHORA";
+        badge.classList.remove("badge-offline");
+      } else {
+        badge.textContent = "● 24/7 ACTIVO";
+        badge.classList.remove("badge-offline");
+      }
+    });
+
+    async function openSettings() {
+      currentConfig = await window.illoApi.getConfig();
+      document.getElementById("chkSound").checked = currentConfig.enableSound;
+      document.getElementById("rngVolume").value = currentConfig.targetVolume;
+      document.getElementById("volLabel").textContent = currentConfig.targetVolume + "%";
+      document.getElementById("chkFlash").checked = currentConfig.enableFlash;
+      document.getElementById("inStartHour").value = currentConfig.startHour;
+      document.getElementById("inEndHour").value = currentConfig.endHour;
+      document.getElementById("chkAlarm").checked = currentConfig.alarmEnabled;
+      document.getElementById("inAlarmHour").value = currentConfig.alarmHour;
+      document.getElementById("inAlarmMinute").value = currentConfig.alarmMinute;
+      document.getElementById("chkStartup").checked = currentConfig.openAtLogin;
+
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("settingsScreen").classList.remove("hidden");
+    }
+
+    document.getElementById("rngVolume").addEventListener("input", (e) => {
+      document.getElementById("volLabel").textContent = e.target.value + "%";
+    });
+
+    async function saveAndBack() {
+      const updated = {
+        enableSound: document.getElementById("chkSound").checked,
+        targetVolume: Number(document.getElementById("rngVolume").value),
+        enableFlash: document.getElementById("chkFlash").checked,
+        startHour: Number(document.getElementById("inStartHour").value),
+        endHour: Number(document.getElementById("inEndHour").value),
+        alarmEnabled: document.getElementById("chkAlarm").checked,
+        alarmHour: Number(document.getElementById("inAlarmHour").value),
+        alarmMinute: Number(document.getElementById("inAlarmMinute").value),
+        openAtLogin: document.getElementById("chkStartup").checked
+      };
+      await window.illoApi.saveConfig(updated);
+      document.getElementById("settingsScreen").classList.add("hidden");
+      document.getElementById("homeScreen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "illojuan-alert-pc",
+  "version": "1.0.0",
+  "description": "Alarma Nuclear IlloJuan para Windows siempre activa",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^35.7.5"
+  }
+}

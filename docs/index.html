@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IlloJuan Alert — Alarma Nuclear 24/7 para Directos de Twitch</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <meta name="description" content="Alarma nuclear para Android y Windows con Ruleta de Memes, detección 24/7 vía Twitch API + Cloudflare Workers + Firebase FCM y avisos para smartwatch." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="https://shiro32-nexo32.github.io/Webs./">
+        <img class="brand-logo" src="assets/logo.jpg" alt="IlloJuan Alert" />
+        <span>IlloJuan<span class="brand-accent">Alert</span></span>
+      </a>
+      <nav class="topbar-nav">
+        <a href="#funciones">Funciones</a>
+        <a href="#arquitectura">Cómo funciona</a>
+        <a href="#windows">Windows PC</a>
+        <button class="theme-toggle" id="theme-toggle" type="button">Modo claro</button>
+        <a class="nav-pill" href="https://github.com/Shiro32-Nexo32/IlloJuanAlert" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO CENTRADO -->
+    <section class="hero-center">
+      <div class="container">
+        <div class="live-badge">● VIGILANTE 24/7 · TWITCH API + FCM</div>
+        <h1>La alarma nuclear que <span class="grad-text">sí te despierta</span> cuando abre directo.</h1>
+        <p class="hero-sub">
+          Olvídate de las notificaciones tardías de Twitch. Un servidor en la nube vigila el canal cada minuto y despierta tu móvil o PC al instante con una <strong>Ruleta de Memes</strong>, flash estroboscópico, vibración de alarma y aviso en tu reloj.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://github.com/Shiro32-Nexo32/IlloJuanAlert/releases" target="_blank" rel="noopener">
+            Descargar APK (Android)
+          </a>
+          <a class="btn-danger" href="#windows">
+            Ver versión Windows PC
+          </a>
+          <a class="btn-outline" href="https://github.com/Shiro32-Nexo32/IlloJuanAlert" target="_blank" rel="noopener">
+            Código en GitHub
+          </a>
+        </div>
+
+        <!-- GALERÍA CENTRADA DE 3 PANTALLAS REALES -->
+        <div class="phones-stage">
+          <figure class="phone-card side-left">
+            <img src="assets/screen-home.jpg" alt="Pantalla principal de IlloJuan Alert con collage de fondo" loading="lazy" />
+            <figcaption>Home &amp; Estado 24/7</figcaption>
+          </figure>
+          <figure class="phone-card center-main">
+            <img src="assets/screen-roulette.jpg" alt="Alarma nuclear con ruleta de memes girando" loading="lazy" />
+            <figcaption>Ruleta de Memes en vivo</figcaption>
+          </figure>
+          <figure class="phone-card side-right">
+            <img src="assets/screen-settings.jpg" alt="Panel de configuración, horario de guardia y efectos" loading="lazy" />
+            <figcaption>Ajustes &amp; Horario de Guardia</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNCIONES CENTRADAS -->
+    <section class="section" id="funciones">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">CARACTERÍSTICAS PRINCIPALES</span>
+          <h2>Diseñada para no fallar aunque el móvil esté bloqueado</h2>
+          <p>Todo el apartado visual y de audio es personalizable directamente desde los ajustes de la app.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="f-icon">☁️</div>
+            <h3>Detección en la Nube 24/7</h3>
+            <p>Cloudflare Worker consulta la API oficial de Twitch cada minuto sin gastar batería en tu teléfono.</p>
+          </article>
+          <article class="feature-card">
+            <div class="f-icon">⚡</div>
+            <h3>Push de Alta Prioridad (FCM)</h3>
+            <p>Despierta la app aunque esté cerrada del todo o en modo Doze, con las notificaciones de Twitch como respaldo.</p>
+          </article>
+          <article class="feature-card">
+            <div class="f-icon">🎰</div>
+            <h3>Ruleta de Memes Animada</h3>
+            <p>Gira entre clips con animación estilo tragaperras y efectos arcade antes de lanzar el vídeo ganador.</p>
+          </article>
+          <article class="feature-card">
+            <div class="f-icon">⌚</div>
+            <h3>Aviso en Smartwatch</h3>
+            <p>Envía una notificación estándar paralela para que tu reloj vibre en la muñeca al instante.</p>
+          </article>
+          <article class="feature-card">
+            <div class="f-icon">🎨</div>
+            <h3>100% Personalizable</h3>
+            <p>Sube tu propio MP3, cambia los vídeos MP4 de la ruleta y edita el enlace de Twitch desde Configuración.</p>
+          </article>
+          <article class="feature-card">
+            <div class="f-icon">🕒</div>
+            <h3>Horario de Guardia &amp; Posponer</h3>
+            <p>Filtra en qué horas puede sonar la alarma nuclear, programa un despertador diario o pospón 10 minutos.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARQUITECTURA -->
+    <section class="section" id="arquitectura">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">ARQUITECTURA</span>
+          <h2>De Twitch a tu pantalla en segundos</h2>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <span class="pipe-num">01</span>
+            <strong>Twitch Helix API</strong>
+            <span>Comprueba si el canal está en directo</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <span class="pipe-num">02</span>
+            <strong>Cloudflare Worker</strong>
+            <span>Cron cada 60s + estado en KV</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <span class="pipe-num">03</span>
+            <strong>Firebase FCM</strong>
+            <span>Mensaje de datos alta prioridad</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <span class="pipe-num">04</span>
+            <strong>Alarma Nuclear</strong>
+            <span>Ruleta, flash, vibración y reloj</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOWS PC -->
+    <section class="section" id="windows">
+      <div class="container">
+        <div class="pc-banner">
+          <span class="mono-kicker">TAMBIÉN EN ESCRITORIO</span>
+          <h2>Versión Windows siempre activa en segundo plano</h2>
+          <p>
+            Incluye una aplicación Electron en <code>desktop-app/</code> que vive en la bandeja del sistema de Windows, arranca con el PC, consulta el estado en la nube cada 25 segundos y lanza la misma Ruleta de Memes a pantalla completa.
+          </p>
+          <div class="hero-actions" style="margin-top: 22px; margin-bottom: 0;">
+            <a class="btn-primary" href="https://github.com/Shiro32-Nexo32/IlloJuanAlert/tree/main/desktop-app" target="_blank" rel="noopener">
+              Ver carpeta desktop-app
+            </a>
+            <a class="btn-outline" href="https://shiro32-nexo32.github.io/Webs./">
+              Volver al Portafolio
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Hecho por <strong>Shiro</strong> · <a href="https://shiro32-nexo32.github.io/Webs./">shiro32-nexo32.github.io/Webs.</a></p>
+      <p class="mono-kicker">Kotlin · Android · Electron · Cloudflare Workers · FCM</p>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById("theme-toggle");
+    const root = document.documentElement;
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      btn.textContent = next === "dark" ? "Modo claro" : "Modo oscuro";
+    });
+  </script>
+</body>
+</html>

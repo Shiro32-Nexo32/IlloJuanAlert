@@ -1,0 +1,10 @@
+name = "illojuan-alert-worker"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE_KV"
+id = "b22ae8098bf5405d9c103c9a0d63d8c7"

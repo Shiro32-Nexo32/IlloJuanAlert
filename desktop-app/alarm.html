@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>¡ILLOJUAN EN DIRECTO!</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #09090F;
+      color: #FFFFFF;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+    video#alarmVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      z-index: 1;
+      display: none;
+    }
+    .strobe-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.22);
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .header {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding-top: 32px;
+    }
+    .badge-live {
+      display: inline-block;
+      background: #163325;
+      border: 1px solid #00E676;
+      color: #00E676;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 42px;
+      font-weight: 900;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    }
+    .stream-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFD54F;
+      margin-top: 6px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    }
+    .roulette-card {
+      position: relative;
+      z-index: 5;
+      width: 340px;
+      background: rgba(19, 19, 30, 0.94);
+      border: 2px solid #9146FF;
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 0 45px rgba(145, 70, 255, 0.45);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .roulette-frame {
+      width: 240px;
+      height: 320px;
+      border-radius: 22px;
+      border: 3px solid #9146FF;
+      background: #181826;
+      overflow: hidden;
+      margin: 14px 0 16px;
+      position: relative;
+    }
+    .roulette-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .slot-slide {
+      animation: slotSlide 0.08s ease-out;
+    }
+    @keyframes slotSlide {
+      from { transform: translateY(-70px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .status-pill {
+      background: #232334;
+      border: 1px solid #383852;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .actions {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      gap: 14px;
+      margin-bottom: 36px;
+      width: 420px;
+      max-width: 90vw;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .btn-amber { background: linear-gradient(90deg, #FFA000, #FF6F00); }
+    .btn-danger { flex: 1.3; background: linear-gradient(90deg, #FF3B5C, #D32F2F); }
+  </style>
+</head>
+<body>
+  <video id="alarmVideo" loop playsinline></video>
+  <div id="strobe" class="strobe-overlay"></div>
+
+  <div class="header">
+    <div class="badge-live">● EN DIRECTO AHORA</div>
+    <h1>¡ILLOJUAN EN DIRECTO!</h1>
+    <div id="streamTitle" class="stream-title"></div>
+  </div>
+
+  <div id="rouletteCard" class="roulette-card">
+    <div style="font-size:18px; font-weight:800; color:#FFD54F; letter-spacing:0.06em;">🎰 RULETA DE MEMES</div>
+    <div style="font-size:12px; color:#A8A8C8; margin-top:4px;">Eligiendo alarma aleatoria...</div>
+    <div class="roulette-frame">
+      <img id="rouletteImg" alt="Meme" />
+    </div>
+    <div id="rouletteStatus" class="status-pill">CARGANDO MEMES...</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-amber" onclick="window.illoApi.snoozeAlarm()">💤  10 min</button>
+    <button class="btn btn-danger" onclick="window.illoApi.stopAlarm(true)">🛑  Detener e Ir</button>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const streamTitle = params.get("title") || "";
+    const enableSound = params.get("sound") !== "false";
+    const targetVolume = Math.max(0.05, Math.min(1, Number(params.get("volume") || 75) / 100));
+    const enableFlash = params.get("flash") !== "false";
+
+    document.getElementById("streamTitle").textContent = streamTitle;
+
+    let audioCtx = null;
+    let bgAudio = null;
+    let strobeTimer = null;
+
+    function playCoinBeep(freq = 880, duration = 0.05) {
+      if (!enableSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18 * targetVolume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playWinFanfare() {
+      playCoinBeep(987.77, 0.1);
+      setTimeout(() => playCoinBeep(1318.51, 0.25), 95);
+    }
+
+    function startStrobe() {
+      if (!enableFlash || strobeTimer) return;
+      const strobe = document.getElementById("strobe");
+      let on = false;
+      strobeTimer = setInterval(() => {
+        on = !on;
+        strobe.style.opacity = on ? "1" : "0";
+      }, 180);
+    }
+
+    async function extractThumbnail(videoUrl) {
+      return new Promise((resolve) => {
+        const v = document.createElement("video");
+        v.src = videoUrl;
+        v.muted = true;
+        v.currentTime = 0.6;
+        v.addEventListener("seeked", () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = v.videoWidth || 320;
+            canvas.height = v.videoHeight || 420;
+            canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          } catch (e) {
+            resolve(null);
+          }
+        }, { once: true });
+        v.addEventListener("error", () => resolve(null), { once: true });
+      });
+    }
+
+    (async () => {
+      startStrobe();
+      const assets = await window.illoApi.getAssets();
+      const clips = assets.clips || [];
+      if (clips.length === 0) return;
+
+      if (enableSound && assets.audioUrl) {
+        bgAudio = new Audio(assets.audioUrl);
+        bgAudio.volume = 0.35 * targetVolume;
+        bgAudio.loop = true;
+        bgAudio.play().catch(() => {});
+      }
+
+      const items = [];
+      for (const c of clips) {
+        const thumb = await extractThumbnail(c.url);
+        if (thumb) items.push({ ...c, thumb });
+      }
+      if (items.length === 0) {
+        startRealVideo(clips[0].url);
+        return;
+      }
+
+      items.sort(() => Math.random() - 0.5);
+
+      const img = document.getElementById("rouletteImg");
+      const status = document.getElementById("rouletteStatus");
+      status.textContent = "GIRANDO...";
+
+      let idx = 0;
+      let spins = Math.floor(Math.random() * 18) + 38;
+      let delay = 70;
+
+      function tick() {
+        if (spins > 0) {
+          const item = items[idx % items.length];
+          img.src = item.thumb;
+          img.classList.remove("slot-slide");
+          void img.offsetWidth;
+          img.classList.add("slot-slide");
+
+          playCoinBeep(spins % 2 === 0 ? 784 : 988, 0.055);
+          idx++;
+          spins--;
+          if (spins < 16) delay += 10;
+          if (spins < 7) delay += 30;
+          setTimeout(tick, delay);
+        } else {
+          const winner = items[(idx - 1 + items.length) % items.length];
+          status.textContent = "¡ELEGIDO!";
+          playWinFanfare();
+          const card = document.getElementById("rouletteCard");
+          card.style.transform = "scale(1.05)";
+          setTimeout(() => {
+            card.style.opacity = "0";
+            card.style.transform = "scale(0.9)";
+            setTimeout(() => {
+              card.style.display = "none";
+              if (bgAudio) { bgAudio.pause(); bgAudio = null; }
+              startRealVideo(winner.url);
+            }, 260);
+          }, 360);
+        }
+      }
+      tick();
+    })();
+
+    function startRealVideo(url) {
+      const video = document.getElementById("alarmVideo");
+      video.src = url;
+      video.volume = enableSound ? targetVolume : 0;
+      video.muted = !enableSound;
+      video.style.display = "block";
+      video.play().catch(() => {});
+    }
+  </script>
+</body>
+</html>
