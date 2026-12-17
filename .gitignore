@@ -5,6 +5,9 @@ app/google-services.json
 cloud-worker/.wrangler/
 desktop-app/node_modules/
 desktop-app/run.log
+*.jks
+*.keystore
+keystore.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -21,3 +24,6 @@ app/google-services.json
 cloud-worker/.wrangler/
 desktop-app/node_modules/
 desktop-app/run.log
+*.jks
+*.keystore
+keystore.properties
